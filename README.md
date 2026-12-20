@@ -183,4 +183,11 @@ npm test
 
 - [使用说明](docs/DETAIL.md)
 - [数据格式](docs/DATA.md)
-- [实施计划](出片工坊实施计划.md)
+
+## 示例成片
+
+以下是由短视频工坊制作的竖屏示例，用于展示「文案 + 截图 + 配音 → 成片与封面」的输出效果。示例内容介绍的是另一个 DSH 插件「三尺讲台」，并非短视频工坊自身的界面截图。
+
+- [竖屏示例成片（1080×1920，MP4）](docs/promo-three-podium-portrait-1080x1920.mp4)
+- [横屏示例成片（1080p，MP4）](docs/promo-three-podium-intro-1080.mp4)
+- [示例封面（1080×1440）](docs/promo-three-podium-cover-1080x1440.png)
