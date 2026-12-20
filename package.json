@@ -1,0 +1,62 @@
+{
+  "name": "dsh-edu-video",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "短视频工坊：把文案、截图和配音变成可发布的短视频、封面、SRT 与发布文案的 DSH 插件。",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./preset-tool": "./lib/tool.js",
+    "./package.json": "./package.json",
+    "./client": "./dist/client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "dist",
+    "lib",
+    "preset",
+    "icon.svg",
+    "cordis.patch.yml",
+    "docs/DETAIL.md",
+    "docs/DATA.md"
+  ],
+  "scripts": {
+    "build": "node scripts/check-components.mjs && node scripts/check-scope.mjs && node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check-components.mjs && node scripts/check-scope.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "education",
+    "video",
+    "promo",
+    "marketing",
+    "短视频工坊",
+    "文案成片"
+  ],
+  "author": "ossbar",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
