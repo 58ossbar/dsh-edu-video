@@ -1,6 +1,6 @@
 {
   "name": "dsh-edu-video",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "短视频工坊：把文案、截图和配音变成可发布的短视频、封面、SRT 与发布文案的 DSH 插件。",
   "license": "MIT",
