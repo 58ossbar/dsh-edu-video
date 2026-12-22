@@ -207,9 +207,11 @@ assets/
 2. 根据产品事实生成策略与分镜草稿。
 3. 等用户确认。
 4. 用 `update` 写入，必须带 `baseRevision`。
-5. 用 `qc` 质检。
-6. 用 `renderplan` 生成渲染计划。
-7. 用 `export` 导出分发包。
+5. 用 `qc` 质检脚本与事实口径。
+6. 用 `renderplan` 生成渲染计划，或用 `pipelinerender` 一键成片（支持 `pitch` 音调、`ducking` 旁白闪避与 `publish-9x16` 1080×1920 发布画幅）。
+7. 用 `verify` 对最终 MP4 做解码级技术验收（全帧 MAD / 冻结段 / 首帧对封面 MAD / 音频响度与 BPM），输出 `验收报告.json`、分镜总览、抽帧验收图、配乐波形与 SHA256 清单。
+8. 需要真实界面操作演示时，用 `capturecheck` 诊断 DSH 内置 Windows computer-use 底座并列出可见窗口，再用 `capturerecord` 按声明式脚本（物理像素坐标）自动移动/点击/输入，同时用 `gdigrab` 录下真实鼠标指针与点击并入库为 `needs-review` 视频素材；把该素材写入分镜 `sourceRefs` 后，`render`/`pipelinerender` 会以视频镜头嵌入竖屏卡片渲染。录屏含本机界面与账号信息，发布前须人工复核。
+9. 用 `deliver` 一键交付，或用 `export` 导出分发包（含 `SHA256SUMS.txt`）。
 
 ## 4. 边界
 

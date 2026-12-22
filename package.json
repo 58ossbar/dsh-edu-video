@@ -6,7 +6,7 @@
   "license": "MIT",
   "exports": {
     ".": "./index.js",
-    "./preset-tool": "./lib/tool.js",
+    "./preset-tool": "./lib/preset-tool.js",
     "./package.json": "./package.json",
     "./client": "./dist/client.js",
     "./icon": "./icon.svg"

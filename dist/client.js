@@ -36,7 +36,7 @@ window.SHOTClient = (() => {
     const WIZARD_META = {
       setup: { title: '项目设置', sub: '先定画幅、模板和风格，后面每一步都会围绕这条主线展开。' },
       script: { title: '写内容', sub: '先选推广角度，再逐镜打磨字幕和口播。支持生成初稿、增删排序镜头，所有修改可一次保存。' },
-      assets: { title: '放素材', sub: '上传截图、粘贴链接自动抓图，或扫描本地文件夹；素材会直接参与预览和最终渲染。' },
+      assets: { title: '放素材', sub: '三种方式：自己抓图上传、填地址抓图、自动抓图演示；素材直接参与预览和最终渲染。' },
       sound: { title: '调声音', sub: '选择音色、语速、背景音乐和播放设备响度，配置完成后进入最后一步生成成片。' },
       export: { title: '预览导出', sub: '默认按手机竖屏高清生成，可在这里一键成片、设置封面与画面填充，并预览视频、封面、SRT 和发布文案。' },
       studio: { title: '高级工作台', sub: '需要精细调整时，可以在这里集中修改分镜、字体、字号和画面素材。' },
@@ -66,7 +66,8 @@ window.SHOTClient = (() => {
     ];
 
     const RATIO_OPTIONS = [
-      ['9:16', '竖版 9:16'],
+      ['9:16', '竖版 9:16（高清 1440×2560）'],
+      ['publish-9x16', '发布竖屏 1080×1920（推荐）'],
       ['16:9', '横版 16:9'],
       ['1:1', '方形 1:1'],
     ];
@@ -86,37 +87,49 @@ window.SHOTClient = (() => {
 
     const RATIO_SIZES = {
       '9:16': [1440, 2560],
+      'publish-9x16': [1080, 1920],
       '16:9': [1920, 1080],
       '1:1': [1080, 1080],
     };
 
     const css = `
-.shot-root { --shot-accent:#6d5bd0; --shot-accent-2:#2f6feb; --shot-line:rgba(15,23,42,.1); --shot-soft:rgba(109,91,208,.07); --shot-muted:#64748b; --shot-text:#0f172a; --shot-surface:#fff; --shot-field:#fff; --shot-bg:#f7f7fb;
-  display:flex; flex-direction:column; height:100%; min-height:0; color:var(--shot-text); background:radial-gradient(circle at 12% 0%,rgba(109,91,208,.08),transparent 34%),var(--shot-bg); font-family:inherit; }
+.shot-root { --shot-accent:#5b5bd6; --shot-accent-2:#2f6feb; --shot-line:rgba(15,23,42,.09); --shot-line-strong:rgba(15,23,42,.15); --shot-soft:rgba(91,91,214,.07); --shot-muted:#667085; --shot-text:#111827; --shot-surface:#fff; --shot-field:#fff; --shot-bg:#f6f7fb; --shot-shadow-sm:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03); --shot-shadow-md:0 6px 20px rgba(16,24,40,.06),0 2px 6px rgba(16,24,40,.04); --shot-shadow-lg:0 18px 48px rgba(16,24,40,.14); --shot-ease:cubic-bezier(.2,.8,.2,1);
+  display:flex; flex-direction:column; height:100%; min-height:0; color:var(--shot-text); background:radial-gradient(circle at 8% 0%,rgba(91,91,214,.09),transparent 36%),radial-gradient(circle at 96% 4%,rgba(47,111,235,.06),transparent 30%),var(--shot-bg); font-family:inherit; -webkit-font-smoothing:antialiased; }
 .shot-root * { box-sizing:border-box; }
-html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226,232,240,.14); --shot-soft:rgba(155,140,255,.12); --shot-muted:#a8b3c7; --shot-text:#e7ecf5; --shot-surface:#111827; --shot-field:#0f172a; --shot-bg:#0b1220; }
-.shot-btn { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--shot-line); background:var(--shot-surface); color:inherit; border-radius:8px; padding:6px 12px; font:inherit; font-size:12px; line-height:1.4; cursor:pointer; white-space:nowrap; }
-.shot-btn:hover { border-color:var(--shot-accent); color:var(--shot-accent); }
-.shot-btn:disabled { opacity:.45; cursor:default; }
-.shot-btn-primary { background:var(--shot-accent); border-color:var(--shot-accent); color:#fff; font-weight:600; }
-.shot-btn-primary:hover { color:#fff; filter:brightness(1.06); }
-.shot-btn-ghost { border-color:transparent; color:var(--shot-muted); }
-.shot-btn-danger { background:#b91c1c; border-color:#b91c1c; color:#fff; font-weight:600; }
-.shot-btn-danger:hover { color:#fff; filter:brightness(1.06); }
-.shot-top { position:relative; z-index:30; display:flex; align-items:center; gap:10px; padding:12px 20px; border-bottom:1px solid var(--shot-line); background:linear-gradient(100deg,var(--shot-surface),var(--shot-soft) 70%,rgba(47,111,235,.08)); }
-.shot-brand { display:flex; align-items:center; gap:9px; font-weight:800; font-size:15px; letter-spacing:.01em; }
-.shot-brand-mark { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); box-shadow:0 8px 20px rgba(109,91,208,.28); }
-.shot-brand-mark svg { width:18px; height:18px; }
-.shot-sub { font-size:11px; color:var(--shot-muted); font-weight:400; margin-left:2px; }
+.shot-root ::-webkit-scrollbar { width:8px; height:8px; }
+.shot-root ::-webkit-scrollbar-thumb { background:var(--shot-line-strong); border-radius:999px; }
+.shot-root ::-webkit-scrollbar-thumb:hover { background:color-mix(in srgb,var(--shot-accent) 45%,var(--shot-line-strong)); }
+.shot-root ::-webkit-scrollbar-track { background:transparent; }
+html[data-theme='dark'] .shot-root { --shot-accent:#a99bff; --shot-accent-2:#5b9bff; --shot-line:rgba(226,232,240,.12); --shot-line-strong:rgba(226,232,240,.2); --shot-soft:rgba(169,155,255,.12); --shot-muted:#98a4bb; --shot-text:#eef2f9; --shot-surface:#141b2b; --shot-field:#0f1624; --shot-bg:#0a101c; --shot-shadow-sm:0 1px 2px rgba(0,0,0,.3); --shot-shadow-md:0 8px 24px rgba(0,0,0,.35); --shot-shadow-lg:0 20px 52px rgba(0,0,0,.5); }
+.shot-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--shot-line); background:var(--shot-surface); color:inherit; border-radius:9px; padding:7px 13px; font:inherit; font-size:12px; font-weight:550; line-height:1.4; cursor:pointer; white-space:nowrap; box-shadow:var(--shot-shadow-sm); transition:transform .16s var(--shot-ease),border-color .16s,color .16s,background .16s,box-shadow .16s; }
+.shot-btn:hover { border-color:color-mix(in srgb,var(--shot-accent) 55%,var(--shot-line)); color:var(--shot-accent); box-shadow:var(--shot-shadow-md); transform:translateY(-1px); }
+.shot-btn:active { transform:translateY(0); }
+.shot-btn:focus-visible { outline:2px solid var(--shot-accent); outline-offset:2px; }
+.shot-btn:disabled { opacity:.45; cursor:default; transform:none; box-shadow:none; }
+.shot-btn-primary { background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); border-color:transparent; color:#fff; font-weight:650; box-shadow:0 6px 16px color-mix(in srgb,var(--shot-accent) 32%,transparent); }
+.shot-btn-primary:hover { color:#fff; filter:brightness(1.07); box-shadow:0 10px 22px color-mix(in srgb,var(--shot-accent) 42%,transparent); }
+.shot-btn-ghost { border-color:transparent; color:var(--shot-muted); box-shadow:none; }
+.shot-btn-ghost:hover { background:var(--shot-soft); box-shadow:none; }
+.shot-btn-danger { background:#c62828; border-color:#c62828; color:#fff; font-weight:650; box-shadow:0 4px 12px rgba(198,40,40,.24); }
+.shot-btn-danger:hover { color:#fff; filter:brightness(1.08); }
+.shot-top { position:relative; z-index:30; display:flex; align-items:center; gap:10px; padding:11px 22px; border-bottom:1px solid var(--shot-line); background:linear-gradient(100deg,var(--shot-surface),color-mix(in srgb,var(--shot-soft) 60%,var(--shot-surface)) 68%,rgba(47,111,235,.07)); backdrop-filter:blur(8px); }
+.shot-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:15px; letter-spacing:.01em; }
+.shot-brand-mark { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); box-shadow:0 8px 20px color-mix(in srgb,var(--shot-accent) 34%,transparent); }
+.shot-brand-mark svg { width:19px; height:19px; }
+.shot-sub { font-size:11px; color:var(--shot-muted); font-weight:400; margin-left:2px; padding-left:10px; border-left:1px solid var(--shot-line); }
 .shot-top-project { position:relative; display:flex; align-items:center; gap:6px; }
-.shot-project-trigger { max-width:260px; display:flex; align-items:center; gap:6px; }
-.shot-project-trigger-name { max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.shot-project-pop { position:absolute; top:calc(100% + 8px); left:0; z-index:40; width:340px; max-height:360px; overflow:auto; padding:6px; border:1px solid var(--shot-line); border-radius:12px; background:var(--shot-surface); box-shadow:0 18px 48px rgba(15,23,42,.22); }
-.shot-project-pop-row { display:flex; align-items:center; gap:6px; padding:7px; border-radius:9px; }
+.shot-project-trigger { max-width:280px; display:flex; align-items:center; gap:8px; }
+.shot-project-trigger-name { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@keyframes shotPopIn { from { opacity:0; transform:translateY(-6px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+.shot-project-pop { position:absolute; top:calc(100% + 8px); left:0; z-index:40; width:360px; max-height:400px; overflow:auto; padding:8px; border:1px solid var(--shot-line); border-radius:14px; background:var(--shot-surface); box-shadow:var(--shot-shadow-lg); animation:shotPopIn .16s var(--shot-ease) both; }
+.shot-project-pop-row { display:flex; align-items:center; gap:6px; padding:8px 9px; border-radius:10px; transition:background .14s; }
 .shot-project-pop-row:hover { background:var(--shot-soft); }
+.shot-project-pop-row.is-current { background:var(--shot-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shot-accent) 35%,transparent); }
 .shot-project-pop-main { flex:1; min-width:0; text-align:left; border:0; background:transparent; color:inherit; cursor:pointer; font:inherit; padding:0; }
-.shot-project-pop-name { font-size:12px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.shot-project-pop-name { font-size:12.5px; font-weight:680; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .shot-project-pop-meta { margin-top:3px; font-size:10px; color:var(--shot-muted); }
+.shot-project-pop-search { width:100%; margin-bottom:6px; border:1px solid var(--shot-line); border-radius:9px; padding:7px 10px; background:var(--shot-field); color:inherit; font:inherit; font-size:12px; }
+.shot-project-pop-search:focus { outline:none; border-color:var(--shot-accent); box-shadow:0 0 0 3px var(--shot-soft); }
 .shot-grow { flex:1; }
 .shot-body { flex:1; min-height:0; display:flex; }
 .shot-side { width:248px; flex:none; border-right:1px solid var(--shot-line); background:var(--shot-surface); display:flex; flex-direction:column; min-height:0; }
@@ -131,39 +144,46 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-project-name { font-size:12.5px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .shot-project-meta { margin-top:4px; font-size:10.5px; color:var(--shot-muted); display:flex; gap:8px; }
 .shot-main { flex:1; min-width:0; display:flex; flex-direction:column; min-height:0; }
-.shot-wizard { display:flex; align-items:center; gap:8px; padding:12px 20px; border-bottom:1px solid var(--shot-line); background:var(--shot-surface); overflow:auto; }
-.shot-wiz-step { display:flex; align-items:center; gap:9px; padding:7px 11px 7px 7px; border:1px solid transparent; border-radius:12px; background:transparent; color:inherit; cursor:pointer; font:inherit; white-space:nowrap; }
-.shot-wiz-step:hover { background:var(--shot-soft); }
-.shot-wiz-step-on { border-color:var(--shot-accent); background:var(--shot-soft); box-shadow:0 6px 16px rgba(109,91,208,.12); }
-.shot-wiz-step-no { width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:var(--shot-field); border:1px solid var(--shot-line); color:var(--shot-muted); font-size:10px; font-weight:800; letter-spacing:.02em; }
-.shot-wiz-step-on .shot-wiz-step-no { border-color:transparent; color:#fff; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); }
+.shot-wizard { display:flex; align-items:center; gap:4px; padding:11px 20px; border-bottom:1px solid var(--shot-line); background:color-mix(in srgb,var(--shot-surface) 92%,var(--shot-soft)); overflow:auto; }
+.shot-wiz-step { display:flex; align-items:center; gap:9px; padding:7px 12px 7px 7px; border:1px solid transparent; border-radius:12px; background:transparent; color:inherit; cursor:pointer; font:inherit; white-space:nowrap; transition:background .16s,border-color .16s,box-shadow .16s,transform .16s var(--shot-ease); }
+.shot-wiz-step:hover { background:var(--shot-soft); transform:translateY(-1px); }
+.shot-wiz-step-on { border-color:color-mix(in srgb,var(--shot-accent) 45%,var(--shot-line)); background:var(--shot-surface); box-shadow:var(--shot-shadow-md); }
+.shot-wiz-step-no { width:27px; height:27px; flex:none; display:grid; place-items:center; border-radius:8px; background:var(--shot-bg); border:1px solid var(--shot-line); color:var(--shot-muted); font-size:10px; font-weight:800; letter-spacing:.02em; transition:background .16s,color .16s,border-color .16s; }
+.shot-wiz-step-on .shot-wiz-step-no { border-color:transparent; color:#fff; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); box-shadow:0 4px 10px color-mix(in srgb,var(--shot-accent) 30%,transparent); }
+.shot-wiz-step-done .shot-wiz-step-no { border-color:transparent; color:var(--shot-accent); background:var(--shot-soft); font-size:13px; }
 .shot-wiz-step-label { font-size:12px; font-weight:700; }
 .shot-wiz-step-desc { margin-left:4px; font-size:10px; color:var(--shot-muted); }
-.shot-wiz-sep { width:16px; height:1px; flex:none; background:var(--shot-line); }
-.shot-wiz-extra { margin-left:auto; display:flex; gap:6px; }
-.shot-scroll { flex:1; min-height:0; overflow:auto; padding:22px 26px 40px; }
-.shot-hero { display:flex; align-items:flex-end; gap:16px; margin-bottom:18px; padding:18px 20px; border:1px solid var(--shot-line); border-radius:18px; background:linear-gradient(120deg,var(--shot-surface),var(--shot-soft)); box-shadow:0 12px 30px rgba(15,23,42,.05); }
-.shot-hero-main { flex:1; min-width:0; }
+.shot-wiz-step-on .shot-wiz-step-desc { color:var(--shot-accent); }
+.shot-wiz-sep { width:18px; height:1px; flex:none; background:var(--shot-line-strong); }
+.shot-wiz-extra { margin-left:auto; display:flex; gap:6px; padding-left:10px; border-left:1px solid var(--shot-line); }
+.shot-wiz-nav { display:flex; align-items:center; gap:6px; }
+.shot-scroll { flex:1; min-height:0; overflow:auto; padding:22px 26px 48px; }
+.shot-hero { position:relative; overflow:hidden; display:flex; align-items:flex-end; gap:16px; margin-bottom:18px; padding:20px 22px; border:1px solid var(--shot-line); border-radius:18px; background:linear-gradient(120deg,var(--shot-surface),color-mix(in srgb,var(--shot-soft) 75%,var(--shot-surface))); box-shadow:var(--shot-shadow-md); }
+.shot-hero::before { content:''; position:absolute; top:-60px; right:-40px; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle,color-mix(in srgb,var(--shot-accent) 16%,transparent),transparent 70%); pointer-events:none; }
+.shot-hero-main { flex:1; min-width:0; position:relative; }
 .shot-hero-eyebrow { font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--shot-accent); text-transform:uppercase; }
-.shot-hero-title { margin-top:6px; font-size:21px; font-weight:800; letter-spacing:-.01em; }
+.shot-hero-title { margin-top:6px; font-size:22px; font-weight:800; letter-spacing:-.015em; }
 .shot-hero-sub { margin-top:7px; font-size:12px; line-height:1.7; color:var(--shot-muted); }
-.shot-hero-progress { width:196px; flex:none; }
+.shot-hero-progress { width:196px; flex:none; position:relative; }
 .shot-hero-progress-head { display:flex; justify-content:space-between; gap:8px; font-size:10px; color:var(--shot-muted); margin-bottom:6px; }
 .shot-hero-progress-head span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.shot-hero-progress-head span:last-child { flex:none; font-variant-numeric:tabular-nums; }
-.shot-hero-progress-bar { height:6px; border-radius:999px; background:var(--shot-soft); overflow:hidden; }
-.shot-hero-progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--shot-accent),var(--shot-accent-2)); transition:width .2s ease; }
+.shot-hero-progress-head span:last-child { flex:none; font-variant-numeric:tabular-nums; font-weight:700; color:var(--shot-accent); }
+.shot-hero-progress-bar { height:7px; border-radius:999px; background:color-mix(in srgb,var(--shot-accent) 10%,var(--shot-bg)); overflow:hidden; }
+.shot-hero-progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--shot-accent),var(--shot-accent-2)); transition:width .25s var(--shot-ease); }
 .shot-stack { display:grid; gap:14px; }
-.shot-card { border:1px solid var(--shot-line); border-radius:16px; background:var(--shot-surface); padding:18px; margin-bottom:14px; box-shadow:0 10px 28px rgba(15,23,42,.045); }
+.shot-card { border:1px solid var(--shot-line); border-radius:16px; background:var(--shot-surface); padding:18px 20px; margin-bottom:14px; box-shadow:var(--shot-shadow-sm); transition:box-shadow .18s,border-color .18s; }
+.shot-card:hover { box-shadow:var(--shot-shadow-md); }
 .shot-card-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-.shot-card-title { font-size:13px; font-weight:700; }
+.shot-card-title { font-size:13.5px; font-weight:720; }
 .shot-card-sub { margin-left:auto; font-size:11px; color:var(--shot-muted); }
 .shot-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .shot-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .shot-field.wide { grid-column:1/-1; }
-.shot-field label { font-size:11px; color:var(--shot-muted); }
+.shot-field label { font-size:11px; color:var(--shot-muted); font-weight:550; }
 .shot-field-hint { margin-left:auto; font-size:10px; color:var(--shot-muted); }
-.shot-input, .shot-textarea { width:100%; border:1px solid var(--shot-line); border-radius:8px; padding:8px 10px; background:var(--shot-field); color:inherit; font:inherit; font-size:12px; line-height:1.65; }
+.shot-input, .shot-textarea { width:100%; border:1px solid var(--shot-line-strong); border-radius:9px; padding:8px 11px; background:var(--shot-field); color:inherit; font:inherit; font-size:12px; line-height:1.65; transition:border-color .16s,box-shadow .16s; }
+.shot-input:focus, .shot-textarea:focus { outline:none; border-color:var(--shot-accent); box-shadow:0 0 0 3px var(--shot-soft); }
+.shot-input::placeholder, .shot-textarea::placeholder { color:var(--shot-muted); opacity:.75; }
 .shot-textarea { min-height:120px; resize:vertical; overflow:hidden; }
 .shot-field.wide .shot-textarea { min-height:140px; }
 .shot-scene-editor { display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; padding:12px 0; border-bottom:1px solid var(--shot-line); }
@@ -223,6 +243,16 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-asset-path { margin-top:4px; font-size:10px; color:var(--shot-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .shot-asset-card-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .shot-dir-chip { margin-top:8px; padding:7px 10px; border-radius:8px; background:var(--shot-soft); color:var(--shot-accent); font-size:11px; word-break:break-all; }
+.shot-asset-modes-card { padding:12px 14px; margin-bottom:12px; background:linear-gradient(120deg,var(--shot-soft),var(--shot-surface) 75%); }
+.shot-asset-modes { max-width:520px; }
+.shot-asset-modes button { padding:8px 6px; font-size:12px; }
+.shot-asset-mode-hint { margin-top:9px; font-size:10.5px; line-height:1.55; color:var(--shot-muted); }
+.shot-assets-view[data-asset-mode='manual'] .shot-asset-mode-url,
+.shot-assets-view[data-asset-mode='manual'] .shot-asset-mode-auto,
+.shot-assets-view[data-asset-mode='url'] .shot-asset-mode-manual,
+.shot-assets-view[data-asset-mode='url'] .shot-asset-mode-auto,
+.shot-assets-view[data-asset-mode='auto'] .shot-asset-mode-manual,
+.shot-assets-view[data-asset-mode='auto'] .shot-asset-mode-url { display:none; }
 .shot-grab-box { border:1px solid var(--shot-line); border-radius:12px; background:linear-gradient(120deg,var(--shot-soft),var(--shot-field) 72%); padding:12px; }
 .shot-grab-row { display:flex; gap:8px; align-items:stretch; }
 .shot-grab-row .shot-input { flex:1; min-width:0; }
@@ -256,8 +286,9 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-audio-select { max-width:160px; border:1px solid var(--shot-line); border-radius:7px; padding:5px 8px; background:var(--shot-field); color:inherit; font:inherit; font-size:11px; }
 .shot-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
 .shot-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
-.shot-stat { border:1px solid var(--shot-line); border-radius:10px; padding:10px 12px; background:var(--shot-surface); }
-.shot-stat-num { font-size:18px; font-weight:700; color:var(--shot-accent); }
+.shot-stat { border:1px solid var(--shot-line); border-radius:12px; padding:12px 14px; background:var(--shot-surface); box-shadow:var(--shot-shadow-sm); transition:transform .16s var(--shot-ease),box-shadow .16s; }
+.shot-stat:hover { transform:translateY(-2px); box-shadow:var(--shot-shadow-md); }
+.shot-stat-num { font-size:19px; font-weight:780; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .shot-stat-label { margin-top:3px; font-size:10.5px; color:var(--shot-muted); }
 .shot-strategy { border:1px solid var(--shot-line); border-radius:10px; padding:12px; margin-bottom:10px; background:var(--shot-surface); }
 .shot-strategy-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
@@ -281,10 +312,11 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-high { color:#b91c1c; background:rgba(185,28,28,.1); }
 .shot-medium { color:#b45309; background:rgba(180,83,9,.1); }
 .shot-ok { color:var(--shot-accent); }
-.shot-empty { display:flex; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; background:radial-gradient(circle at 50% 35%,rgba(109,91,208,.1),transparent 38%); }
-.shot-empty-mark { width:68px; height:68px; border-radius:20px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#6d5bd0,#2f6feb); box-shadow:0 18px 44px rgba(109,91,208,.3); margin-bottom:20px; }
-.shot-empty-mark svg { width:26px; height:26px; }
-.shot-empty-title { font-size:24px; font-weight:800; letter-spacing:-.02em; }
+.shot-empty { display:flex; flex:1; min-height:0; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--shot-accent) 12%,transparent),transparent 40%); }
+.shot-empty-mark { width:72px; height:72px; border-radius:22px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--shot-accent),var(--shot-accent-2)); box-shadow:0 18px 44px color-mix(in srgb,var(--shot-accent) 34%,transparent); margin-bottom:20px; animation:shotFloat 4s ease-in-out infinite; }
+.shot-empty-mark svg { width:28px; height:28px; }
+@keyframes shotFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+.shot-empty-title { font-size:25px; font-weight:820; letter-spacing:-.02em; }
 .shot-empty-sub { margin-top:10px; max-width:560px; font-size:13px; line-height:1.85; color:var(--shot-muted); }
 .shot-empty-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
 .shot-empty-chip { padding:6px 11px; border-radius:999px; border:1px solid var(--shot-line); background:var(--shot-surface); color:var(--shot-muted); font-size:11px; }
@@ -298,9 +330,16 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-empty-project-name { font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .shot-empty-project-meta { margin-top:3px; font-size:11px; color:var(--shot-muted); }
 .shot-badge { padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; background:var(--shot-soft); color:var(--shot-accent); white-space:nowrap; }
-.shot-error { margin:10px 18px; padding:9px 12px; border-radius:8px; background:rgba(220,38,38,.08); color:#b91c1c; font-size:12px; }
-.shot-notice { margin:10px 18px 0; padding:9px 12px; border-radius:8px; background:var(--shot-soft); color:var(--shot-accent); font-size:12px; display:flex; align-items:center; gap:10px; }
+.shot-error { margin:10px 22px; padding:10px 14px; border:1px solid rgba(220,38,38,.22); border-radius:10px; background:rgba(220,38,38,.08); color:#b91c1c; font-size:12px; animation:shotPopIn .18s var(--shot-ease) both; }
+.shot-notice { margin:10px 22px 0; padding:10px 14px; border:1px solid color-mix(in srgb,var(--shot-accent) 24%,transparent); border-radius:10px; background:var(--shot-soft); color:var(--shot-accent); font-size:12px; display:flex; align-items:center; gap:10px; animation:shotPopIn .18s var(--shot-ease) both; }
 .shot-notice-close { margin-left:auto; border:0; background:transparent; color:inherit; font-size:16px; line-height:1; cursor:pointer; padding:0 2px; }
+.shot-mode-hint { margin:10px 22px 0; padding:8px 12px; border-radius:10px; background:var(--shot-soft); color:var(--shot-muted); font-size:12px; display:flex; align-items:center; gap:6px; }
+.shot-mode-hint strong { color:var(--shot-accent); }
+.shot-mode-hint .shot-mode-close { margin-left:auto; border:0; background:transparent; color:var(--shot-muted); font-size:15px; line-height:1; cursor:pointer; padding:0 3px; }
+.shot-mode-hint .shot-mode-close:hover { color:var(--shot-accent); }
+.shot-mode-chip { margin:10px 22px 0; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; border:1px solid color-mix(in srgb,var(--shot-accent) 30%,var(--shot-line)); background:var(--shot-soft); color:var(--shot-muted); font-size:11px; cursor:pointer; }
+.shot-mode-chip strong { color:var(--shot-accent); }
+.shot-mode-chip:hover { border-color:var(--shot-accent); color:var(--shot-accent); }
 .shot-theme-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
 .shot-theme { display:flex; align-items:center; gap:7px; padding:7px 10px; border-radius:8px; border:1px solid var(--shot-line); background:var(--shot-surface); color:var(--shot-text); cursor:pointer; font-size:11px; }
 .shot-theme:hover { border-color:var(--shot-accent); }
@@ -326,8 +365,8 @@ html[data-theme='dark'] .shot-root { --shot-accent:#9b8cff; --shot-line:rgba(226
 .shot-diag-pill-ok { color:#15803d; border-color:rgba(21,128,61,.3); background:rgba(21,128,61,.08); }
 html[data-theme='dark'] .shot-diag-pill-ok { color:#86efac; border-color:rgba(134,239,172,.28); background:rgba(134,239,172,.08); }
 .shot-dev-pre { margin:0; padding:0; max-height:200px; overflow:auto; font:11px/1.6 ui-monospace,Consolas,monospace; white-space:pre-wrap; word-break:break-word; color:var(--shot-muted); background:transparent; }
-.shot-modal-mask { position:fixed; inset:0; z-index:2147483000; background:rgba(15,23,42,.32); display:flex; align-items:center; justify-content:center; }
-.shot-modal { width:440px; max-width:92vw; border-radius:12px; background:var(--shot-surface); border:1px solid var(--shot-line); box-shadow:0 24px 60px rgba(15,23,42,.25); overflow:hidden; }
+.shot-modal-mask { position:fixed; inset:0; z-index:2147483000; background:rgba(15,23,42,.42); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; }
+.shot-modal { width:460px; max-width:92vw; border-radius:16px; background:var(--shot-surface); border:1px solid var(--shot-line); box-shadow:var(--shot-shadow-lg); overflow:hidden; animation:shotPopIn .18s var(--shot-ease) both; }
 .shot-modal-head { padding:14px 16px; border-bottom:1px solid var(--shot-line); font-weight:700; }
 .shot-modal-body { padding:16px; }
 .shot-modal-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 16px; border-top:1px solid var(--shot-line); }
@@ -380,7 +419,8 @@ html[data-theme='dark'] .shot-diag-pill-ok { color:#86efac; border-color:rgba(13
 .shot-inspector-title { font-size:11px; font-weight:700; color:var(--shot-muted); margin-bottom:8px; letter-spacing:.04em; }
 .shot-seg { display:flex; gap:3px; padding:3px; border-radius:9px; background:var(--shot-soft); }
 .shot-seg button { flex:1; border:0; border-radius:7px; padding:6px 4px; background:transparent; color:var(--shot-muted); font:inherit; font-size:11px; cursor:pointer; }
-.shot-seg button.shot-seg-on { background:var(--shot-surface); color:var(--shot-accent); font-weight:700; box-shadow:0 1px 4px rgba(15,23,42,.12); }
+.shot-seg button.shot-seg-on { background:var(--shot-surface); color:var(--shot-accent); font-weight:700; box-shadow:var(--shot-shadow-sm); }
+.shot-seg button:hover { color:var(--shot-accent); }
 .shot-range-row { display:flex; align-items:center; gap:8px; margin:8px 0; }
 .shot-range-row label { width:64px; font-size:11px; color:var(--shot-muted); }
 .shot-range-row output { width:42px; text-align:right; font-size:11px; font-weight:700; }
@@ -425,52 +465,68 @@ html[data-theme='dark'] .shot-render-progress-error { color:#f87171; }
 .shot-file-link { color:var(--shot-accent); text-decoration:underline; word-break:break-all; }
 .shot-pipeline-result { margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--shot-soft); color:var(--shot-accent); font-size:11px; word-break:break-all; }
 .shot-file-list { display:grid; gap:4px; margin-top:6px; }
-.shot-export-view { display:grid; grid-template-columns:minmax(340px,1fr) minmax(360px,1.05fr); gap:12px; align-items:start; }
-.shot-export-head { grid-column:1/-1; display:grid; grid-template-columns:minmax(280px,1fr) minmax(340px,1.15fr); gap:12px; align-items:stretch; }
-.shot-export-main, .shot-export-side { display:grid; gap:12px; min-width:0; }
-.shot-export-view .shot-card { margin-bottom:0; padding:12px 14px; }
-.shot-export-view .shot-card-head { margin-bottom:8px; }
-.shot-export-view .shot-card-title { font-size:12px; }
-.shot-export-view .shot-card-sub { font-size:10px; }
+.shot-export-scroll { padding:12px 16px 14px; overflow:auto; display:flex; flex-direction:column; }
+.shot-export-scroll .shot-hero { margin-bottom:10px; padding:11px 15px; }
+.shot-export-scroll .shot-hero-title { font-size:17px; margin-top:3px; }
+.shot-export-scroll .shot-hero-sub { margin-top:4px; line-height:1.5; }
+.shot-export-scroll .shot-hero-progress { width:150px; }
+.shot-export-view { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:10px; flex:1; min-height:0; align-items:stretch; }
+.shot-export-main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+.shot-export-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto minmax(0,1fr); gap:8px; min-width:0; min-height:0; }
+.shot-export-side > .shot-card:first-child { grid-column:1/-1; }
+.shot-export-stat-chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; }
+.shot-export-stat-chip { border:1px solid var(--shot-line); border-radius:999px; padding:2px 8px; font-size:10px; color:var(--shot-muted); background:var(--shot-field); }
+.shot-export-stat-chip b { color:var(--shot-accent); font-size:11px; margin-left:2px; }
+.shot-export-view .shot-card { margin-bottom:0; padding:9px 11px; border-radius:12px; }
+.shot-export-view .shot-card-head { margin-bottom:6px; }
+.shot-export-view .shot-card-title { font-size:11.5px; }
+.shot-export-view .shot-card-sub { font-size:9.5px; }
 .shot-export-view .shot-stats { margin-bottom:0; gap:8px; }
 .shot-export-view .shot-stat { padding:8px 10px; }
 .shot-export-view .shot-stat-num { font-size:15px; }
 .shot-export-view .shot-stat-label { font-size:9.5px; }
-.shot-export-view .shot-actions { margin-top:8px; flex-wrap:wrap; gap:6px; }
-.shot-export-view .shot-btn { padding:5px 9px; font-size:11px; }
-.shot-export-view .shot-input { padding:6px 8px; font-size:11px; line-height:1.4; }
-.shot-export-view .shot-line { font-size:11px; margin:2px 0; }
-.shot-export-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.shot-export-view .shot-actions { margin-top:6px; flex-wrap:wrap; gap:5px; }
+.shot-export-view .shot-btn { padding:4px 8px; font-size:10.5px; }
+.shot-export-view .shot-input { padding:5px 7px; font-size:10.5px; line-height:1.35; }
+.shot-export-view .shot-line { font-size:10.5px; margin:1px 0; }
+.shot-export-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .shot-export-controls .shot-field { flex:1; min-width:0; margin-bottom:0; }
-.shot-export-controls .shot-field-head { margin-bottom:4px; }
+.shot-export-controls .shot-field-head { margin-bottom:3px; }
 .shot-export-controls .shot-btn { flex:none; }
-.shot-fit-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-.shot-fit-option { text-align:left; border:1px solid var(--shot-line); border-radius:10px; background:var(--shot-field); color:var(--shot-text); padding:7px 8px; cursor:pointer; font:inherit; }
+.shot-fit-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.shot-fit-option { text-align:left; border:1px solid var(--shot-line); border-radius:8px; background:var(--shot-field); color:var(--shot-text); padding:5px 7px; cursor:pointer; font:inherit; }
 .shot-fit-option:hover { border-color:var(--shot-accent); }
 .shot-fit-option.on { border-color:var(--shot-accent); background:var(--shot-soft); }
 .shot-fit-option:disabled { opacity:.5; cursor:default; }
-.shot-fit-name { display:block; font-size:11px; font-weight:700; line-height:1.35; }
-.shot-fit-desc { display:block; margin-top:2px; font-size:9.5px; line-height:1.35; color:var(--shot-muted); }
+.shot-fit-name { display:block; font-size:10.5px; font-weight:700; line-height:1.3; }
+.shot-fit-desc { display:block; margin-top:1px; font-size:9px; line-height:1.3; color:var(--shot-muted); }
 .shot-fit-option.on .shot-fit-desc { color:var(--shot-text); opacity:.78; }
-.shot-export-warn { margin:6px 0; padding:6px 8px; border:1px solid rgba(245,158,11,.35); background:rgba(245,158,11,.1); color:#b45309; border-radius:8px; font-size:10.5px; line-height:1.5; }
+.shot-export-view .shot-fit-desc { display:none; }
+.shot-export-view .shot-fit-option { padding:6px 8px; }
+.shot-export-warn { margin:4px 0; padding:5px 7px; border:1px solid rgba(245,158,11,.35); background:rgba(245,158,11,.1); color:#b45309; border-radius:8px; font-size:10px; line-height:1.45; }
 html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
-.shot-export-view .shot-pipeline-steps { gap:4px; margin-top:8px; }
-.shot-export-view .shot-render-progress { margin-top:8px; padding:7px 10px; }
-.shot-export-view .shot-render-progress-head { font-size:10.5px; margin-bottom:5px; }
-.shot-export-view .shot-render-progress-bar { height:6px; }
-.shot-export-view .shot-step { padding:6px 8px; font-size:11px; }
+.shot-export-view .shot-pipeline-steps { gap:3px; margin-top:5px; }
+.shot-export-view .shot-render-progress { margin-top:5px; padding:5px 8px; }
+.shot-export-view .shot-render-progress-head { font-size:10px; margin-bottom:4px; }
+.shot-export-view .shot-render-progress-bar { height:5px; }
+.shot-export-view .shot-step { padding:4px 7px; font-size:10.5px; }
 .shot-export-view .shot-step-path { max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.shot-export-view .shot-cover-preview { max-height:96px; margin:6px 0; }
-.shot-export-view .shot-form { gap:8px; }
-.shot-export-view .shot-file-list { gap:1px; margin-top:6px; font-size:10.5px; }
-.shot-export-view .shot-file-link { font-size:10.5px; }
-.shot-export-view .shot-video-phone-stage { padding:8px 0 4px; }
-.shot-export-view .shot-video-phone { width:min(240px,100%); max-height:426px; padding:6px; border-radius:30px; }
-.shot-export-view .shot-video-phone::before { top:9px; width:54px; height:10px; }
-.shot-export-view .shot-video-phone video { border-radius:24px; }
-.shot-export-view .shot-video-phone-label { margin-top:4px; font-size:10px; }
-.shot-export-view .shot-issue { padding:6px 8px; font-size:11px; }
-.shot-export-view .shot-issues { max-height:112px; overflow:auto; }
+.shot-export-view .shot-cover-preview { max-height:52px; margin:4px 0; }
+.shot-export-view .shot-form { gap:6px; }
+.shot-export-view .shot-file-list { gap:1px; margin-top:4px; font-size:10px; }
+.shot-export-view .shot-file-link { font-size:10px; }
+.shot-export-main .shot-card { display:flex; flex-direction:column; flex:1; min-height:0; overflow:auto; }
+.shot-export-preview-body { flex:1; min-height:0; display:flex; flex-direction:column; }
+.shot-export-preview-stage { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.shot-export-files-pane { flex:none; margin-top:auto; }
+.shot-export-view .shot-video-phone-stage { padding:6px 0 4px; display:flex; align-items:center; justify-content:center; }
+.shot-export-view .shot-video-phone { width:auto; height:min(62vh,560px); aspect-ratio:9/16; max-width:100%; padding:8px; border-radius:38px; }
+.shot-export-view .shot-video-phone::before { top:12px; width:72px; height:14px; border-radius:9px; }
+.shot-export-view .shot-video-phone video { width:100%; height:100%; object-fit:contain; border-radius:30px; background:#000; }
+.shot-export-view .shot-video-phone-label { margin-top:6px; font-size:10.5px; }
+.shot-export-view .shot-video-preview { max-height:min(62vh,560px); }
+.shot-export-view .shot-issue { padding:4px 7px; font-size:10.5px; }
+.shot-export-view .shot-issues { max-height:72px; overflow:auto; }
 .shot-template-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .shot-template { border:1px solid var(--shot-line); border-radius:10px; padding:10px; background:var(--shot-field); color:inherit; cursor:pointer; font:inherit; text-align:left; }
 .shot-template-on { border-color:var(--shot-accent); box-shadow:0 0 0 1px var(--shot-accent) inset; }
@@ -484,8 +540,9 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
 .shot-studio-focus .shot-canvas-wide { width:min(100%,960px); height:auto; }
 .shot-studio-focus .shot-canvas-square { width:min(100%,620px); height:auto; }
 @media (max-width: 1100px) { .shot-studio { grid-template-columns:190px minmax(0,1fr); } .shot-studio-inspector { grid-column:1/-1; } }
-@media (max-width: 980px) { .shot-export-view, .shot-export-head, .shot-script-view { grid-template-columns:1fr; } .shot-script-side { position:static; } }
+@media (max-width: 980px) { .shot-export-view, .shot-script-view { grid-template-columns:1fr; } .shot-export-side { grid-template-columns:1fr; grid-template-rows:auto; } .shot-export-side > .shot-card:first-child { grid-column:auto; } .shot-export-main .shot-card { flex:none; } .shot-script-side { position:static; } }
 @media (max-width: 820px) { .shot-side { display:none; } .shot-form, .shot-stats { grid-template-columns:1fr; } .shot-studio { grid-template-columns:1fr; } .shot-studio-rail { grid-row:auto; } }
+@media (prefers-reduced-motion: reduce) { .shot-root *, .shot-root *::before, .shot-root *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
 `;
 
     function useStyles() {
@@ -809,6 +866,11 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
         try { return window.localStorage.getItem('edu-shot-collect-dir') || ''; } catch { return ''; }
       });
       const [collectUrlInput, setCollectUrlInput] = useState('');
+      const [assetMode, setAssetMode] = useState('auto');
+      const [captureCheck, setCaptureCheck] = useState(null);
+      const [captureScript, setCaptureScript] = useState('[\n  {"action":"move","args":{"x":960,"y":520}},\n  {"action":"wait","ms":400},\n  {"action":"click","args":{"x":1020,"y":560,"dispatch":"foreground"}},\n  {"action":"wait","ms":600}\n]');
+      const [captureSeconds, setCaptureSeconds] = useState('6');
+      const [captureWindowTitle, setCaptureWindowTitle] = useState('');
       const [collectBatch, setCollectBatch] = useState(null);
       const [collectSelected, setCollectSelected] = useState({});
       const [collectCandidatePreviews, setCollectCandidatePreviews] = useState({});
@@ -817,9 +879,15 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
       const [assetDeleteTarget, setAssetDeleteTarget] = useState(null);
       const [assetPreviews, setAssetPreviews] = useState({});
       const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+      const [projectQuery, setProjectQuery] = useState('');
+      const [hintDismissed, setHintDismissed] = useState(() => {
+        try { return window.sessionStorage.getItem('edu-shot-hint-dismissed') === '1'; } catch { return false; }
+      });
       const [focusMode, setFocusMode] = useState(false);
       const [pipelineVoice, setPipelineVoice] = useState('zh-CN-XiaoxiaoNeural');
       const [pipelineRate, setPipelineRate] = useState('+8%');
+      const [pipelinePitch, setPipelinePitch] = useState('');
+      const [pipelineDucking, setPipelineDucking] = useState(true);
       const [pipelineEdgeTtsPath, setPipelineEdgeTtsPath] = useState(() => {
         try { return window.localStorage.getItem('edu-shot-edge-tts') || ''; } catch { return ''; }
       });
@@ -833,6 +901,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
       const [pipelineStatus, setPipelineStatus] = useState([]);
       const [pipelineProgress, setPipelineProgress] = useState(null);
       const [pipelineResult, setPipelineResult] = useState(null);
+      const [verifyResult, setVerifyResult] = useState(null);
       const [videoPreviewUrl, setVideoPreviewUrl] = useState('');
       const [videoPreviewPath, setVideoPreviewPath] = useState('');
       const [phonePreview, setPhonePreview] = useState(true);
@@ -1541,6 +1610,8 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
             ratio,
             voice: pipelineVoice,
             rate: pipelineRate,
+            pitch: pipelinePitch.trim() || undefined,
+            ducking: pipelineDucking,
             edgeTtsPath: pipelineEdgeTtsPath.trim() || undefined,
             musicAssetId: pipelineMusicId || undefined,
             volume: Number(pipelineVolume),
@@ -1653,7 +1724,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           stopProgressPolling();
           setBusy(false);
         }
-      }, [project, ratio, pipelineVoice, pipelineRate, pipelineEdgeTtsPath, pipelineMusicId, pipelineVolume, pipelineAudioTarget, pipelineGainDb, pipelineTemplate, pipelineSkipTts, pipelineSkipMusic, call, refreshProjects, syncProject, readProgressFile, applyPipelineProgress]);
+      }, [project, ratio, pipelineVoice, pipelineRate, pipelinePitch, pipelineDucking, pipelineEdgeTtsPath, pipelineMusicId, pipelineVolume, pipelineAudioTarget, pipelineGainDb, pipelineTemplate, pipelineSkipTts, pipelineSkipMusic, call, refreshProjects, syncProject, readProgressFile, applyPipelineProgress]);
 
       const pickCollectDir = useCallback((fileList) => {
         const first = fileList?.[0];
@@ -2586,7 +2657,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
             }
             setCollectUrlInput(String(text).trim());
             const target = normalizeLinkInput(text);
-            setNotice(target ? '链接已粘贴，点「自动抓图」即可' : '剪贴板内容不像是网页链接，请检查后再试');
+            setNotice(target ? '链接已粘贴，点「按地址抓图」即可' : '剪贴板内容不像是网页链接，请检查后再试');
           } catch {
             setNotice('无法读取剪贴板，请直接在输入框里粘贴链接');
           }
@@ -2601,7 +2672,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           try {
             text = await navigator.clipboard.readText();
           } catch {
-            setError('请先复制商品页或官网链接，再点「粘贴并抓图」；也可以直接在输入框里粘贴链接。');
+            setError('请先复制商品页或官网链接，再点「按地址抓图」；也可以直接在输入框里粘贴链接。');
             collectUrlInputRef.current?.focus();
             return;
           }
@@ -2619,12 +2690,64 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           setCollectUrlInput(target);
           await collectWebImages(target);
         };
-        return h(
+        const runCaptureCheck = async () => {
+          const data = await wrap('capturecheck', {});
+          if (data) setCaptureCheck(data);
+        };
+        const runDesktopCapture = async () => {
+          if (!project || busy) return;
+          let steps;
+          try {
+            steps = JSON.parse(captureScript);
+            if (!Array.isArray(steps)) throw new Error('steps 必须是数组');
+          } catch (parseError) {
+            setError(`脚本不是合法的 JSON 数组：${parseError.message}`);
+            return;
+          }
+          const data = await wrap('capturerecord', {
+            projectId: project.id,
+            baseRevision: project.revision,
+            steps,
+            durationMs: Math.max(1000, Math.min(60000, Math.round((Number(captureSeconds) || 6) * 1000))),
+            windowTitle: captureWindowTitle.trim(),
+            drawMouse: true,
+          });
+          if (data?.asset) setNotice(`桌面自动抓图完成：${data.asset.name}（${data.timeline?.length ?? 0} 步，已入库为待确认素材）`);
+          else if (data) setNotice('桌面自动抓图动作已执行');
+        };
+        const modeBar = h(
           'div',
-          null,
+          { className: 'shot-card shot-asset-modes-card' },
           h(
             'div',
-            { className: 'shot-card' },
+            { className: 'shot-card-head' },
+            h('div', { className: 'shot-card-title' }, '获取素材'),
+            h('div', { className: 'shot-card-sub' }, '三种方式任选其一，素材会直接参与预览和最终渲染'),
+          ),
+          h(
+            'div',
+            { className: 'shot-seg shot-asset-modes' },
+            h('button', { className: assetMode === 'manual' ? 'shot-seg-on' : '', onClick: () => setAssetMode('manual') }, '① 自己抓图'),
+            h('button', { className: assetMode === 'url' ? 'shot-seg-on' : '', onClick: () => setAssetMode('url') }, '② 填地址抓'),
+            h('button', { className: assetMode === 'auto' ? 'shot-seg-on' : '', onClick: () => setAssetMode('auto') }, '③ 自动抓图'),
+          ),
+          h(
+            'div',
+            { className: 'shot-asset-mode-hint' },
+            assetMode === 'manual'
+              ? '自己截图或选本地文件：点「添加素材」上传图片/音频，或从本地文件夹批量导入；背景音频也在这里指定。'
+              : assetMode === 'url'
+                ? '填地址抓：粘贴商品页、官网或文章链接，系统自动打开网页抓取候选图，勾选确认后入库。'
+                : '自动抓图：用 DSH 内置桌面自动化按脚本移动/点击/输入，并录下真实鼠标操作，无人值守完成界面演示。',
+          ),
+        );
+        return h(
+          'div',
+          { className: 'shot-assets-view', 'data-asset-mode': assetMode },
+          modeBar,
+          h(
+            'div',
+            { className: 'shot-card shot-asset-mode-manual' },
             h(
               'div',
               { className: 'shot-card-head' },
@@ -2655,7 +2778,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           ),
           h(
             'div',
-            { className: 'shot-card' },
+            { className: 'shot-card shot-asset-mode-manual' },
             h(
               'div',
               { className: 'shot-card-head' },
@@ -2677,12 +2800,12 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           ),
           h(
             'div',
-            { className: 'shot-card' },
+            { className: 'shot-card shot-asset-mode-url' },
             h(
               'div',
               { className: 'shot-card-head' },
-              h('div', { className: 'shot-card-title' }, '自动抓图'),
-              h('div', { className: 'shot-card-sub' }, '自动打开页面，勾选候选图后入库'),
+              h('div', { className: 'shot-card-title' }, '填地址抓图'),
+              h('div', { className: 'shot-card-sub' }, '粘贴链接，自动打开页面并抓取候选图'),
             ),
             h(
               'div',
@@ -2716,7 +2839,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                       disabled: busy,
                       onClick: () => void autoGrabFromInputOrClipboard(),
                     },
-                    collectUrlInput.trim() ? '自动抓图' : '粘贴并抓图',
+                    collectUrlInput.trim() ? '按地址抓图' : '粘贴并抓图',
                   ),
                 ),
               ),
@@ -2724,7 +2847,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                 'div',
                 { className: 'shot-grab-steps' },
                 h('span', { className: 'shot-grab-step' }, '1 复制商品页链接'),
-                h('span', { className: 'shot-grab-step' }, '2 点「粘贴并抓图」'),
+                h('span', { className: 'shot-grab-step' }, '2 点「按地址抓图」'),
                 h('span', { className: 'shot-grab-step' }, '3 勾选候选图后确认入库'),
               ),
               h(
@@ -2814,7 +2937,88 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
           ),
           h(
             'div',
-            { className: 'shot-card' },
+            { className: 'shot-card shot-asset-mode-auto' },
+            h(
+              'div',
+              { className: 'shot-card-head' },
+              h('div', { className: 'shot-card-title' }, '自动抓图（桌面演示）'),
+              h('div', { className: 'shot-card-sub' }, '脚本自动点击 + 录真实光标，无人值守'),
+            ),
+            h(
+              'div',
+              { className: 'shot-line', style: { color: 'var(--shot-muted)', marginBottom: 10 } },
+              '用 DSH 内置 Windows computer-use 按脚本自动移动/点击/输入，同时用 gdigrab 把真实鼠标指针与点击一起录成视频并入库。录到的画面含本机界面与账号信息，素材标记为「待确认」，发布前请人工复核。',
+            ),
+            h(
+              'div',
+              { className: 'shot-actions', style: { marginBottom: 10 } },
+              h('button', { className: 'shot-btn', disabled: busy, onClick: () => void runCaptureCheck() }, '检测桌面抓图能力'),
+              captureCheck
+                ? h(
+                    'span',
+                    { className: 'shot-dir-chip', style: { marginTop: 0 } },
+                    captureCheck.health?.uiAutomation && captureCheck.health?.sendInput
+                      ? `底座就绪 · 可见窗口 ${captureCheck.windows?.length ?? 0} 个`
+                      : '底座不可用',
+                  )
+                : null,
+            ),
+            captureCheck?.windows?.length
+              ? h(
+                  'div',
+                  { className: 'shot-grab-hint', style: { marginBottom: 10 } },
+                  `可见窗口：${captureCheck.windows.slice(0, 8).map((w) => w.name || '(无标题)').join('、')}`,
+                )
+              : null,
+            h(
+              'div',
+              { className: 'shot-field' },
+              h('label', null, '目标窗口标题（留空录整个桌面）'),
+              h('input', {
+                className: 'shot-input',
+                value: captureWindowTitle,
+                onChange: (event) => setCaptureWindowTitle(event.target.value),
+                placeholder: '例如 DeepSeek Harness，留空则录制整个屏幕',
+                disabled: busy,
+              }),
+            ),
+            h(
+              'div',
+              { className: 'shot-field' },
+              h('label', null, '录制时长（秒）'),
+              h('input', {
+                className: 'shot-input',
+                value: captureSeconds,
+                onChange: (event) => setCaptureSeconds(event.target.value),
+                placeholder: '6',
+                disabled: busy,
+              }),
+            ),
+            h(
+              'div',
+              { className: 'shot-field' },
+              h('label', null, '自动操作脚本（JSON 数组，坐标为物理像素）'),
+              h('textarea', {
+                className: 'shot-input',
+                style: { minHeight: 120, fontFamily: 'monospace', fontSize: 11 },
+                value: captureScript,
+                onChange: (event) => setCaptureScript(event.target.value),
+                disabled: busy,
+              }),
+            ),
+            h(
+              'div',
+              { className: 'shot-actions' },
+              h(
+                'button',
+                { className: 'shot-btn shot-btn-primary', disabled: busy || !project, onClick: () => void runDesktopCapture() },
+                '按脚本自动抓图并录制',
+              ),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'shot-card shot-asset-mode-manual' },
             h(
               'div',
               { className: 'shot-card-head' },
@@ -2961,13 +3165,13 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
         const outputSize = RATIO_SIZES[ratio] || RATIO_SIZES['9:16'];
         const latestRender = withDerivedPaths((project?.renders ?? []).slice(-1)[0]);
         const fileRow = (label, path) => h('div', null, `${label}：`, h(FileLink, { path, label: path || '(missing)' }));
-        const statStrip = h(
+        const statChips = h(
           'div',
-          { className: 'shot-stats' },
-          h(Stat, { label: '策略', value: stats.strategies }),
-          h(Stat, { label: '分镜', value: stats.scenes }),
-          h(Stat, { label: '素材', value: stats.assets }),
-          h(Stat, { label: '质检分', value: stats.score }),
+          { className: 'shot-export-stat-chips' },
+          h('span', { className: 'shot-export-stat-chip' }, '策略 ', h('b', null, stats.strategies)),
+          h('span', { className: 'shot-export-stat-chip' }, '分镜 ', h('b', null, stats.scenes)),
+          h('span', { className: 'shot-export-stat-chip' }, '素材 ', h('b', null, stats.assets)),
+          h('span', { className: 'shot-export-stat-chip' }, '质检分 ', h('b', null, stats.score)),
         );
 
         const progressPercent = pipelineProgress ? Math.max(0, Math.min(100, Math.round(Number(pipelineProgress.percent) || 0))) : 0;
@@ -3013,6 +3217,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
             h('div', { className: 'shot-card-title' }, '一键成片'),
             h('div', { className: 'shot-card-sub' }, `${outputSize[0]}×${outputSize[1]} · ${project?.name || '项目名称'}-${outputSize[0]}x${outputSize[1]}.mp4`),
           ),
+          statChips,
           h(
             'div',
             { className: 'shot-export-controls' },
@@ -3239,7 +3444,65 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
               },
               '分发包',
             ),
+            h(
+              'button',
+              {
+                className: 'shot-btn',
+                disabled: busy || !project.renders?.length,
+                title: '从最终 MP4 解码做全帧/音频技术验收，生成验收报告、分镜总览、抽帧验收图、配乐波形与 SHA256 清单',
+                onClick: async () => {
+                  const data = await wrap('verify', { projectId: project.id });
+                  if (data?.report) {
+                    setVerifyResult(data);
+                    setNotice(`验收完成：${data.reportPath}`);
+                  }
+                },
+              },
+              '成片验收',
+            ),
+            h(
+              'button',
+              {
+                className: 'shot-btn shot-btn-primary',
+                disabled: busy || !project.renders?.length,
+                title: '一键汇总成片、封面、SRT、抽帧总览、验收报告、发布文案、README 与 SHA256SUMS',
+                onClick: async () => {
+                  const data = await wrap('deliver', { projectId: project.id, baseRevision: project.revision });
+                  if (data?.report) {
+                    setVerifyResult(data);
+                    setNotice(`交付包已完成：${data.dir}`);
+                  }
+                  if (data?.project) setProject(data.project);
+                },
+              },
+              '一键交付',
+            ),
           ),
+          verifyResult?.report
+            ? h(
+                'div',
+                { className: 'shot-pipeline-result' },
+                h('div', { style: { fontWeight: 700, marginBottom: 4 } }, '成片技术验收'),
+                h(
+                  'div',
+                  null,
+                  `规格 ${verifyResult.report.probe?.width || '?'}×${verifyResult.report.probe?.height || '?'} · ${verifyResult.report.probe?.fps || 30}fps · ${verifyResult.report.probe?.duration || 0}s · 解码 ${verifyResult.report.decoded_video_frames} 帧`,
+                ),
+                h(
+                  'div',
+                  null,
+                  `运动量均值 ${verifyResult.report.motion_mean} · 冻结段 ${(verifyResult.report.frozen_runs_ge_8_frames || []).length} · 首帧对封面 MAD ${verifyResult.report.first_frame_vs_cover_mad ?? '—'}`,
+                ),
+                h(
+                  'div',
+                  null,
+                  `音频 RMS ${verifyResult.report.decoded_audio_rms_dbfs} dBFS · 峰值 ${verifyResult.report.decoded_audio_peak_dbfs} dBFS · 响度 ${verifyResult.report.final_ebur?.integrated_lufs ?? '—'} LUFS`,
+                ),
+                ...(verifyResult.files ?? []).map((name) =>
+                  h('div', { key: name }, h(FileLink, { path: `${verifyResult.dir}/${name}`, label: name, className: 'shot-file-link' })),
+                ),
+              )
+            : null,
         );
 
         const filesCard = h(
@@ -3283,48 +3546,56 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                   : h('div', { className: 'shot-line', style: { color: 'var(--shot-muted)' } }, '正在加载成片预览…');
                 return h(
                   'div',
-                  null,
-                  showPhone
-                    ? h('div', { className: 'shot-video-phone-stage' }, h('div', { className: 'shot-video-phone' }, videoElement))
-                    : videoElement,
-                  showPhone
-                    ? h('div', { className: 'shot-video-phone-label' }, `手机效果 · ${renderWidth || 1440}×${renderHeight || 2560}`)
-                    : null,
-                  fitPending || fxPending
-                    ? h(
-                        'div',
-                        { className: 'shot-export-warn' },
-                        [
-                          fitPending
-                            ? `当前视频是上次渲染结果（${renderedFitName}）。画面填充已设为「${fitName}」，点「一键成片」重新渲染后生效。`
-                            : '',
-                          fxPending
-                            ? `${fitPending ? ' ' : ''}当前视频动效为「${renderedFxName}」，画面动效已设为「${fxName}」，点「一键成片」重新渲染后生效。`
-                            : '',
-                        ].join(''),
-                      )
-                    : null,
+                  { className: 'shot-export-preview-body' },
                   h(
                     'div',
-                    { className: 'shot-actions' },
-                    isVertical
-                      ? h('button', { className: 'shot-btn', onClick: () => setPhonePreview((value) => !value) }, phonePreview ? '原始画幅' : '手机效果')
-                      : null,
-                    fileUrl
-                      ? h('a', { className: 'shot-btn', href: fileUrl, target: '_blank', rel: 'noreferrer' }, '系统播放器')
-                      : null,
-                    latest.dir
-                      ? h('button', { className: 'shot-btn', onClick: () => void openPath(latest.dir) }, '打开输出文件夹')
+                    { className: 'shot-export-preview-stage' },
+                    showPhone
+                      ? h('div', { className: 'shot-video-phone-stage' }, h('div', { className: 'shot-video-phone' }, videoElement))
+                      : videoElement,
+                    showPhone
+                      ? h('div', { className: 'shot-video-phone-label' }, `手机效果 · ${renderWidth || 1440}×${renderHeight || 2560}`)
                       : null,
                   ),
                   h(
                     'div',
-                    { className: 'shot-file-list' },
-                    fileRow('视频', videoPreviewPath || latest.video),
-                    fileRow('默认封面', latest.cover),
-                    fileRow('竖版封面', latest.covers?.mobile),
-                    fileRow('横版封面', latest.covers?.wide),
-                    fileRow('字幕 SRT', latest.subtitles),
+                    { className: 'shot-export-files-pane' },
+                    fitPending || fxPending
+                      ? h(
+                          'div',
+                          { className: 'shot-export-warn' },
+                          [
+                            fitPending
+                              ? `当前视频是上次渲染结果（${renderedFitName}）。画面填充已设为「${fitName}」，点「一键成片」重新渲染后生效。`
+                              : '',
+                            fxPending
+                              ? `${fitPending ? ' ' : ''}当前视频动效为「${renderedFxName}」，画面动效已设为「${fxName}」，点「一键成片」重新渲染后生效。`
+                              : '',
+                          ].join(''),
+                        )
+                      : null,
+                    h(
+                      'div',
+                      { className: 'shot-actions' },
+                      isVertical
+                        ? h('button', { className: 'shot-btn', onClick: () => setPhonePreview((value) => !value) }, phonePreview ? '原始画幅' : '手机效果')
+                        : null,
+                      fileUrl
+                        ? h('a', { className: 'shot-btn', href: fileUrl, target: '_blank', rel: 'noreferrer' }, '系统播放器')
+                        : null,
+                      latest.dir
+                        ? h('button', { className: 'shot-btn', onClick: () => void openPath(latest.dir) }, '打开输出文件夹')
+                        : null,
+                    ),
+                    h(
+                      'div',
+                      { className: 'shot-file-list' },
+                      fileRow('视频', videoPreviewPath || latest.video),
+                      fileRow('默认封面', latest.cover),
+                      fileRow('竖版封面', latest.covers?.mobile),
+                      fileRow('横版封面', latest.covers?.wide),
+                      fileRow('字幕 SRT', latest.subtitles),
+                    ),
                   ),
                 );
               })()
@@ -3334,9 +3605,8 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
         return h(
           'div',
           { className: 'shot-export-view' },
-          h('div', { className: 'shot-export-head' }, statStrip, generateCard),
           h('div', { className: 'shot-export-main' }, filesCard),
-          h('div', { className: 'shot-export-side' }, coverCard, qcCard),
+          h('div', { className: 'shot-export-side' }, generateCard, coverCard, qcCard),
         );
       };
 
@@ -3389,6 +3659,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                 ),
               ),
               Field({ label: '语速', value: pipelineRate, onChange: setPipelineRate, placeholder: '例如：+8%' }),
+              Field({ label: '音调', value: pipelinePitch, onChange: setPipelinePitch, placeholder: '例如：+2Hz，可留空' }),
               Field({ label: 'edge-tts 路径', value: pipelineEdgeTtsPath, onChange: setPipelineEdgeTtsPath, wide: true, placeholder: '留空则使用 PATH 中的 edge-tts' }),
             ),
           ),
@@ -3464,7 +3735,8 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                 RATIO_OPTIONS.map(([value, label]) => h('button', { key: value, className: ratio === value ? 'shot-seg-on' : '', onClick: () => setRatio(value) }, label)),
               ),
             ),
-            h('label', { className: 'shot-pipeline-check' }, h('input', { type: 'checkbox', checked: pipelineSkipTts, onChange: (event) => setPipelineSkipTts(event.target.checked) }), '跳过配音（使用现有音频）'),
+            h('label', { className: 'shot-pipeline-check' }, h('input', { type: 'checkbox', checked: pipelineDucking, onChange: (event) => setPipelineDucking(event.target.checked) }), '旁白闪避（说话时自动压低配乐）'),
+            h('label', { className: 'shot-pipeline-check' }, h('input', { type: 'checkbox', checked: pipelineSkipTts, onChange: (event) => setPipelineSkipTts(event.target.checked) }), '跳过配音（纯配乐成片）'),
             h('label', { className: 'shot-pipeline-check' }, h('input', { type: 'checkbox', checked: pipelineSkipMusic, onChange: (event) => setPipelineSkipMusic(event.target.checked) }), '跳过音乐床（仅编码）'),
             h(
               'div',
@@ -3503,6 +3775,20 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                 ? 'export'
                 : null;
       const stepIndex = WIZARD.findIndex((step) => step.key === activeStep);
+      const hasMedia = (project?.assets ?? []).some((asset) =>
+        isImageAsset(asset) || isAudioAsset(asset) || /\.(mp4|mov|mkv|webm|m4v)$/i.test(asset.path || asset.name));
+
+      const stepDone = {
+        setup: Boolean(project?.ratio && project?.brandKit),
+        script: (project?.scenes ?? []).length > 0 && (project?.scenes ?? []).some((scene) => String(scene.title || scene.subtitle || '').trim()),
+        assets: hasMedia,
+        sound: Boolean(pipelineResult || (project?.assets ?? []).some(isAudioAsset)),
+        export: Boolean(project?.status === 'rendered' || project?.status === 'exported' || pipelineResult?.video || verifyResult),
+      };
+      const stepNav = (delta) => {
+        const target = WIZARD[stepIndex + delta];
+        if (target) setTab(target.key);
+      };
       const heroView = () => {
         const meta = WIZARD_META[tab] ?? WIZARD_META.setup;
         const stepProgress = stepIndex >= 0 ? Math.round(((stepIndex + 1) / WIZARD.length) * 100) : 100;
@@ -3552,7 +3838,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
               {
                 className: 'shot-btn shot-project-trigger',
                 title: project?.name || '选择项目',
-                onClick: () => setProjectMenuOpen((value) => !value),
+                onClick: () => { setProjectQuery(''); setProjectMenuOpen((value) => !value); },
               },
               h('span', { className: 'shot-project-trigger-name' }, project?.name || '选择项目'),
               h('span', null, '▾'),
@@ -3561,11 +3847,19 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
               ? h(
                   'div',
                   { className: 'shot-project-pop' },
-                  projects.length
-                    ? projects.map((item) =>
+                  projects.length > 4
+                    ? h('input', {
+                        className: 'shot-project-pop-search',
+                        value: projectQuery,
+                        onChange: (event) => setProjectQuery(event.target.value),
+                        placeholder: '搜索项目名…',
+                      })
+                    : null,
+                  projects.filter((item) => !projectQuery.trim() || String(item.name || '').toLowerCase().includes(projectQuery.trim().toLowerCase())).length
+                    ? projects.filter((item) => !projectQuery.trim() || String(item.name || '').toLowerCase().includes(projectQuery.trim().toLowerCase())).map((item) =>
                         h(
                           'div',
-                          { className: 'shot-project-pop-row', key: item.id },
+                          { className: `shot-project-pop-row ${project?.id === item.id ? 'is-current' : ''}`, key: item.id },
                           h(
                             'button',
                             {
@@ -3582,7 +3876,7 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                           h('button', { className: 'shot-project-delete', title: '删除项目', onClick: () => { setProjectMenuOpen(false); setDeleteTarget(item); } }, '×'),
                         ),
                       )
-                    : h('div', { className: 'shot-line', style: { color: 'var(--shot-muted)' } }, '暂无项目'),
+                    : h('div', { className: 'shot-line', style: { color: 'var(--shot-muted)' } }, projectQuery.trim() ? '没有匹配的项目' : '暂无项目'),
                   h(
                     'div',
                     { className: 'shot-actions' },
@@ -3657,6 +3951,32 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
               )
             : null,
         ),
+        hintDismissed
+          ? h(
+              'button',
+              {
+                className: 'shot-mode-chip',
+                title: '展开出片模式说明',
+                onClick: () => { setHintDismissed(false); try { window.sessionStorage.setItem('edu-shot-hint-dismissed', '0'); } catch { /* keep in memory */ } },
+              },
+              h('strong', null, '出片模式'),
+              h('span', null, '· Agent 按本机资料出片，点此展开说明'),
+            )
+          : h(
+              'div',
+              { className: 'shot-mode-hint', title: '在 DSH 左上角模式下拉中选择出片模式' },
+              h('strong', null, '出片模式'),
+              h('span', null, '：想让 Agent 基于本机项目资料、真实素材与已确认卖点出片，请在 DSH 左上角模式下拉中选择「出片模式」。'),
+              h(
+                'button',
+                {
+                  className: 'shot-mode-close',
+                  title: '收起提示',
+                  onClick: () => { setHintDismissed(true); try { window.sessionStorage.setItem('edu-shot-hint-dismissed', '1'); } catch { /* keep in memory */ } },
+                },
+                '×',
+              ),
+            ),
         error ? h('div', { className: 'shot-error' }, error) : null,
         notice
           ? h(
@@ -3682,10 +4002,10 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                       'button',
                       {
                         key: step.key,
-                        className: `shot-wiz-step ${activeStep === step.key ? 'shot-wiz-step-on' : ''}`,
+                        className: `shot-wiz-step ${activeStep === step.key ? 'shot-wiz-step-on' : ''} ${stepDone[step.key] && activeStep !== step.key ? 'shot-wiz-step-done' : ''}`,
                         onClick: () => setTab(step.key),
                       },
-                      h('span', { className: 'shot-wiz-step-no' }, step.no),
+                      h('span', { className: 'shot-wiz-step-no' }, stepDone[step.key] && activeStep !== step.key ? '✓' : step.no),
                       h('span', { className: 'shot-wiz-step-label' }, step.label),
                       h('span', { className: 'shot-wiz-step-desc' }, step.desc),
                     ),
@@ -3693,11 +4013,23 @@ html[data-theme='dark'] .shot-export-warn { color:#fbbf24; }
                   h(
                     'div',
                     { className: 'shot-wiz-extra' },
+                    stepIndex >= 0
+                      ? h(
+                          'div',
+                          { className: 'shot-wiz-nav' },
+                          h('button', { className: 'shot-btn shot-btn-ghost', disabled: stepIndex <= 0, onClick: () => stepNav(-1) }, '← 上一步'),
+                          h('button', {
+                            className: 'shot-btn shot-btn-primary',
+                            disabled: stepIndex >= WIZARD.length - 1,
+                            onClick: () => stepNav(1),
+                          }, '下一步 →'),
+                        )
+                      : null,
                     h('button', { className: `shot-btn shot-btn-ghost ${tab === 'studio' ? 'shot-wiz-step-on' : ''}`, onClick: () => setTab('studio') }, '高级工作台'),
                     h('button', { className: `shot-btn shot-btn-ghost ${tab === 'strategy' ? 'shot-wiz-step-on' : ''}`, onClick: () => setTab('strategy') }, '推广策略'),
                   ),
                 ),
-                h('div', { className: 'shot-scroll' }, heroView(), activeView()),
+                h('div', { className: `shot-scroll ${tab === 'export' ? 'shot-export-scroll' : ''}` }, heroView(), activeView()),
               ),
             )
           : h(

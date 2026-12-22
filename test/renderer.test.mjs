@@ -213,3 +213,46 @@ test('buildSegmentArgs kinetic effect uses large framed fast zoom and clean has 
   assert.ok(!cleanJoined.includes('fade=t='));
   assert.ok(!cleanJoined.includes('纯净版'));
 });
+
+test('buildSegmentArgs videoInput loops the video, avoids zoompan and never uses -loop 1', () => {
+  const args = buildSegmentArgs({
+    image: 'capture.mp4',
+    duration: 5,
+    width: 1080,
+    height: 1920,
+    title: '桌面自动抓图',
+    subtitle: '点开插件市场',
+    fontFile: 'C:/Windows/Fonts/msyh.ttc',
+    background: '#0f172a',
+    accent: '#2f6feb',
+    fit: 'smart',
+    fx: 'hero',
+    output: 'scene-video.mp4',
+    videoInput: true,
+  });
+  const joined = args.join(' ');
+  assert.ok(args.includes('-stream_loop'));
+  assert.ok(args.includes('-1'));
+  assert.ok(!joined.includes('-loop 1'));
+  assert.ok(!joined.includes('zoompan='));
+  assert.ok(joined.includes('fps=30'));
+  assert.ok(joined.includes('overlay=x='));
+  assert.ok(args.includes('capture.mp4'));
+});
+
+test('buildSegmentArgs videoInput overrides clean fx with hero', () => {
+  const args = buildSegmentArgs({
+    image: 'capture.mp4',
+    duration: 3,
+    width: 1080,
+    height: 1920,
+    background: '#0f172a',
+    fit: 'smart',
+    fx: 'clean',
+    output: 'scene-video.mp4',
+    videoInput: true,
+  });
+  const joined = args.join(' ');
+  assert.ok(joined.includes('gradients='));
+  assert.ok(!joined.includes('-loop 1'));
+});
