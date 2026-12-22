@@ -4,6 +4,14 @@
   "type": "module",
   "description": "短视频工坊：把文案、截图和配音变成可发布的短视频、封面、SRT 与发布文案的 DSH 插件。",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/58ossbar/dsh-edu-video.git"
+  },
+  "homepage": "https://github.com/58ossbar/dsh-edu-video#readme",
+  "bugs": {
+    "url": "https://github.com/58ossbar/dsh-edu-video/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./preset-tool": "./lib/preset-tool.js",
@@ -24,7 +32,7 @@
   "scripts": {
     "build": "node scripts/check-components.mjs && node scripts/check-scope.mjs && node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test",
     "check": "node scripts/check-components.mjs && node scripts/check-scope.mjs"
   },
   "dsh": {
